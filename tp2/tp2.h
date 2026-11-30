@@ -1,31 +1,38 @@
-#ifndef CPU_H
-#define CPU_H
+#ifndef TP2_H
+#define TP2_H
 
 #include <stdio.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <time.h>
 
-//Instrucao.c
-typedef struct{ 
+// Instrucao
+typedef struct {
     int add1;
     int add2;
     int add3;
     int opcode;
 } Instrucao;
 
-//BlocoMemoria.c
-typedef struct{
+
+// Bloco de memoria
+typedef struct {
     int tamanhoBloco;
     int palavras[4];
     int endBloco;
+
     bool atualizado;
+    bool valido;
+
+    int ultimoUso;   // usado pelo LRU da MMU
+
     int custo;
     int cacheHit;
-}BlocoMemoria;
+} BlocoMemoria;
 
-typedef struct{
 
+// CPU
+typedef struct {
     BlocoMemoria registrador1;
     BlocoMemoria registrador2;
     BlocoMemoria registrador3;
@@ -38,70 +45,86 @@ typedef struct{
 
     int missC1;
     int hitC1;
+
     int missC2;
     int hitC2;
-   
+
+    int missC3;
+    int hitC3;
+
+    int tamanhoCache1;
+    int tamanhoCache2;
+    int tamanhoCache3;
 
     BlocoMemoria *cache1;
     BlocoMemoria *cache2;
+    BlocoMemoria *cache3;
+
+} CPU;
 
 
-}CPU;
-
-typedef struct{
+// RAM
+typedef struct {
     BlocoMemoria *memoria;
     int tamanho;
-}RAM;
+} RAM;
 
-//Endereco.c
-typedef struct{
+
+// Endereco
+typedef struct {
     int endBloco;
-    int endPalavra;                      
-}Endereco;
+    int endPalavra;
+} Endereco;
 
 
-//protótipos ram.c
+// ---------------- RAM ----------------
+
 void criarRAM(int tamanho, RAM *self);
 void criarRAM_vazia(int tamanho, RAM *self);
 void criarRAM_aleatoria(int tamanho, RAM *self);
+
 void setDado(int endereco, int conteudo, RAM *self);
 int getDado(int endereco, RAM *self);
+
 void imprimir(RAM *self);
+void imprimirUmBloco(BlocoMemoria bloco);
 void destruirRAM(RAM *self);
 
-//protótipos cpu.c
+
+// ---------------- CPU ----------------
+
+CPU iniciarCPU(int tamCache1, int tamCache2, int tamCache3);
+
+void setPrograma(Instrucao *programaAux, CPU *self);
+
 int getRegistrador1(CPU *self);
 void setRegistrador1(int registrador1, CPU *self);
+
 int getRegistrador2(CPU *self);
 void setRegistrador2(int registrador2, CPU *self);
-void setPrograma(Instrucao *programaAux, CPU *self);
+
 void iniciar(RAM *ram, CPU *self);
 
-//protótipos programas.c joubert:
+void destruirCPU(CPU *self);
+
+
+// ---------------- MMU ----------------
+
+BlocoMemoria *buscarNasMemorias(Endereco endereco, RAM *ram, CPU *cpu);
+
+
+// ---------------- PROGRAMAS ----------------
+
+// Le o arquivo do gerador de instrucoes (programaRepeticoes.c)
+Instrucao *programaAleatorioRepeticoes(RAM *ram, CPU *cpu, const char *arquivo, int tamanhoRam);
 Instrucao *programaAleatorio(RAM *ram, CPU *cpu, int qdeInstrucoes);
-void  programaMult(RAM *ram, CPU *cpu, int multiplicando, int multiplicador);
-void programaDiv(RAM *ram, CPU *cpu, int dividendo, int divisor);
-void programaFat(RAM *ram, CPU *cpu, int fat);
 
-//programas feitos por mim: 
-void programaSomaAteN(RAM *ram, CPU *cpu, int n);
-void programaPotencia(RAM *ram, CPU *cpu, int base, int expoente);
-int programaRaizQuadrada(RAM *ram, CPU *cpu, int n);
-void programaRestoDivisao(RAM *ram, CPU *cpu, int dividendo, int divisor);
-void programaElementoAnPA(RAM *ram, CPU *cpu, int a1, int razao, int n);
-void programaElementoAnPG(RAM *ram, CPU *cpu, int a1, int razao, int n);
-void programaMDC(RAM *ram, CPU *cpu, int x, int y);
-void programaImprimePA(RAM *ram, CPU *cpu, int a1, int razao, int n);
-void programaImprimePG(RAM *ram, CPU *cpu, int a1, int razao, int n);
-void programaEhPrimo(RAM *ram, CPU *cpu, int n);
-void programaFibonacci(RAM *ram, CPU *cpu, int n);
-int programaDivComSinal(RAM *ram, CPU *cpu, int dividendo, int divisor, int *restoSaida);
-void programaBhaskara(RAM *ram, CPU *cpu, int a, int b, int c);
+// ---------------- LINGUAGEM DE ALTO NIVEL ----------------
 
-//protótipos linguagemAltoNivel.c
 void somar(CPU *cpu, RAM *ram, int end1, int end2);
 void subtrair(CPU *cpu, RAM *ram, int end1, int end2);
-void salvarValor(CPU *cpu, RAM *ram, int valor, int end1);
-int obterValor(CPU *cpu, RAM *ram, int end1);
+
+void salvarValor(CPU *cpu, RAM *ram, int valor, int endereco);
+int obterValor(CPU *cpu, RAM *ram, int endereco);
 
 #endif

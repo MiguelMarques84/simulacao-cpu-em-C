@@ -1,43 +1,49 @@
 #include "tp2.h"
 
+#define TAM_RAM 1000 // blocos; o gerador sorteia blocos de 0 a 999
+
+typedef struct {
+    const char *nome;
+    int c1, c2, c3;
+} Maquina;
+
 int main(void) {
-    srand(time(NULL));
+    Maquina maquinas[] = {
+        {"M1",  8, 16,  32},
+        {"M2", 32, 64, 128},
+        {"M3", 16, 64, 256},
+        {"M4",  8, 32, 128},
+        {"M5", 16, 32,  64},
+    };
+    int probs[] = {50, 75, 90};
+    char arquivo[64];
 
-    RAM ram;
-    CPU cpu;
+    printf("%-4s %-5s | %8s %8s | %8s %8s | %8s %8s | %12s\n", "Maq", "PROB", "hitC1", "missC1", "hitC2", "missC2", "hitC3", "missC3", "custo");
 
-   //Instrucao *umPrograma = programaAleatorio(&ram, &cpu, 100);
-   //programaDiv(&ram, &cpu, 10, 3);
-   //programaFat(&ram, &cpu, 5);
-   //programaSomaAteN(&ram, &cpu, 10);
-   //programaPotencia(&ram, &cpu, 2, 5);
-   //programaRaizQuadrada(&ram, &cpu, 16);
-   //programaRestoDivisao(&ram, &cpu, 10, 3);
-   //programaElementoAnPA(&ram, &cpu, 2, 5, 10);
-   //programaElementoAnPG(&ram, &cpu, 2, 2, 5);
-   //programaMDC(&am, &cpu, 10, 3);
-   //programaImprimePA(&ram, &cpu, 2, 5, 10);
-   //programaImprimePG(&ram, &cpu, 2, 2, 5);
-   //programaEhPrimo(&ram, &cpu, 17);
-   //programaFibonacci(&ram, &cpu, 8);
-   //programaDivComSinal(&ram, &cpu, -4, 2);
-   //programaBhaskara(&ram, &cpu, 1, -7, 12);
+    for (int p = 0; p < 3; p++) {
+        snprintf(arquivo, sizeof(arquivo), "programa%d.txt", probs[p]);
 
-    /*if (umPrograma == NULL) {
-        destruirRAM(&ram);
-        return EXIT_FAILURE;
+        for (int m = 0; m < 5; m++) {
+            RAM ram = {0};
+            CPU cpu = iniciarCPU(maquinas[m].c1, maquinas[m].c2, maquinas[m].c3);
+
+            srand(1); // mesma RAM inicial em todas as execucoes, para comparar de forma justa
+            Instrucao *programa = programaAleatorioRepeticoes(&ram, &cpu, arquivo, TAM_RAM);
+            if (programa == NULL) {
+                destruirCPU(&cpu);
+                destruirRAM(&ram);
+                return EXIT_FAILURE;
+            }
+
+            iniciar(&ram, &cpu);
+
+            printf("%-4s %-5d | %8d %8d | %8d %8d | %8d %8d | %12d\n", maquinas[m].nome, probs[p], cpu.hitC1, cpu.missC1, cpu.hitC2, cpu.missC2, cpu.hitC3, cpu.missC3, cpu.custo);
+
+            free(programa);
+            destruirCPU(&cpu);
+            destruirRAM(&ram);
+        }
     }
 
-    printf("--- ESTADO INICIAL ---\n");
-    imprimir(&ram);
-
-    printf("\n--- INICIANDO EXECUCAO DO PROGRAMA ---\n");
-    iniciar(&ram, &cpu);
-    
-    free(umPrograma);
-    */
-
-    destruirRAM(&ram);
     return 0;
-    
 }
